@@ -1,50 +1,33 @@
 # Engineering Command Center
 
-A centralized dashboard for engineering teams to monitor and manage their software infrastructure from a single interface.
+A dashboard for engineering teams to view their software infrastructure in one place.
 
-## Vision
+## Status
 
-Modern engineering teams use many different tools:
+In development. The React dashboard reads from a Go API that currently returns **mock data**.
 
-- GitHub
-- Kubernetes
-- Prometheus
-- CI/CD Pipelines
-- Cloud Providers
-- AI Services
+## Built with
 
-Instead of switching between multiple dashboards, this project provides a unified command center.
+React, TypeScript, Vite, Tailwind CSS, Go
 
-## Planned Features
+## Run locally
 
-- GitHub Integration
-- Kubernetes Monitoring
-- Deployment Status
-- Infrastructure Metrics
-- AI Usage Analytics
-- Cloud Cost Dashboard
-- Alerts & Incidents
-- Authentication
-- Real-time Updates
+Backend (http://localhost:8080):
 
-## Tech Stack
+    cd backend
+    go run ./cmd/server
 
-### Frontend
-- React
-- TypeScript
-- Vite
-- Tailwind CSS
+Frontend, in a second terminal:
 
-### Backend
-- Go
+    cd frontend
+    npm ci
+    npm run dev
 
-### Database
-- PostgreSQL
+## API
 
-### Infrastructure
-- Docker
-- Kubernetes
+- `GET /api/health`
+- `GET /api/dashboard/summary`
 
-## Project Status
+## Planned
 
-🚧 Currently under development.
+GitHub integration, PostgreSQL, Docker, Kubernetes monitoring, authentication, alerts, real-time updates.

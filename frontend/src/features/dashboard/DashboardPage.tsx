@@ -1,17 +1,41 @@
-import MetricCard from "../../components/ui/MetricCard";
+import { useEffect, useState } from "react";
+
+import MetricCard from "@/components/ui/MetricCard";
+import { getDashboardSummary } from "@/services/dashboard.service";
+import type { DashboardSummary } from "@/types/dashboard";
 
 export default function DashboardPage() {
+  const [summary, setSummary] = useState<DashboardSummary | null>(null);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    getDashboardSummary()
+      .then(setSummary)
+      .catch(() => setFailed(true));
+  }, []);
+
+  if (failed) {
+    return (
+      <p role="alert">
+        Could not load the dashboard. Check that the backend is running, then
+        refresh.
+      </p>
+    );
+  }
+
+  if (!summary) {
+    return <p>Loading dashboard…</p>;
+  }
+
   return (
     <div>
-      <h1 className="mb-8 text-3xl font-bold">
-        Dashboard
-      </h1>
+      <h1 className="mb-8 text-3xl font-bold">Dashboard</h1>
 
       <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-4">
-        <MetricCard title="Running Services" value="112" />
-        <MetricCard title="Deployments" value="15" />
-        <MetricCard title="Alerts" value="4" />
-        <MetricCard title="Cloud Cost" value="$126" />
+        <MetricCard title="Running Services" value={String(summary.runningServices)} />
+        <MetricCard title="Deployments Today" value={String(summary.deploymentsToday)} />
+        <MetricCard title="Active Alerts" value={String(summary.activeAlerts)} />
+        <MetricCard title="Cloud Cost" value={`$${summary.cloudCost}`} />
       </div>
     </div>
   );
