@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 
 import MetricCard from "@/components/ui/MetricCard";
+import GitHubSection from "@/features/github/GitHubSection";
 import { getDashboardSummary } from "@/services/dashboard.service";
 import type { DashboardSummary } from "@/types/dashboard";
 
@@ -37,6 +38,8 @@ export default function DashboardPage() {
         <MetricCard title="Active Alerts" value={String(summary.activeAlerts)} />
         <MetricCard title="Cloud Cost" value={`$${summary.cloudCost}`} />
       </div>
+
+      <GitHubSection />
     </div>
   );
 }
