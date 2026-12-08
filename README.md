@@ -26,7 +26,8 @@ Frontend, in a second terminal:
 ## API
 
 - `GET /api/health`
-- `GET /api/dashboard/summary`
+- `GET /api/dashboard/summary` (mock data)
+- `GET /api/github/summary` (live, cached 5 minutes; set `GITHUB_REPO=owner/name` to change repository)
 
 ## Planned
 
