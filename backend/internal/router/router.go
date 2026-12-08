@@ -8,7 +8,7 @@ import (
 
 func RegisterRoutes(mux *http.ServeMux) {
 
-	mux.HandleFunc("/api/health", handlers.HealthHandler)
-	mux.HandleFunc("/api/dashboard/summary", handlers.DashboardSummaryHandler)
+	mux.HandleFunc("GET /api/health", handlers.HealthHandler)
+	mux.HandleFunc("GET /api/dashboard/summary", handlers.DashboardSummaryHandler)
 
 }
