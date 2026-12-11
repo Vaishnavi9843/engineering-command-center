@@ -6,6 +6,18 @@ A dashboard for engineering teams to view their software infrastructure in one p
 
 In development. The React dashboard reads from a Go API that currently returns **mock data**.
 
+![Dashboard screenshot](docs/images/dashboard.png)
+
+## Architecture
+
+```mermaid
+flowchart LR
+    A[React + TypeScript] -->|/api, via Vite proxy in dev| B[Go REST API]
+    B --> C[Mock dashboard service]
+    B --> D[GitHub client with 5-minute cache]
+    D --> E[GitHub REST API]
+```
+
 ## Built with
 
 React, TypeScript, Vite, Tailwind CSS, Go
