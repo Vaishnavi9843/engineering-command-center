@@ -33,10 +33,10 @@ export default function DashboardPage() {
       <h1 className="mb-8 text-3xl font-bold">Dashboard</h1>
 
       <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-4">
-        <MetricCard title="Running Services" value={String(summary.runningServices)} />
-        <MetricCard title="Deployments Today" value={String(summary.deploymentsToday)} />
-        <MetricCard title="Active Alerts" value={String(summary.activeAlerts)} />
-        <MetricCard title="Cloud Cost" value={`$${summary.cloudCost}`} />
+        <MetricCard sample title="Running Services" value={String(summary.runningServices)} />
+        <MetricCard sample title="Deployments Today" value={String(summary.deploymentsToday)} />
+        <MetricCard sample title="Active Alerts" value={String(summary.activeAlerts)} />
+        <MetricCard sample title="Cloud Cost" value={`$${summary.cloudCost}`} />
       </div>
 
       <GitHubSection />
