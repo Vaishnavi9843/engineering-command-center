@@ -39,8 +39,22 @@ Frontend, in a second terminal:
 
 - `GET /api/health`
 - `GET /api/dashboard/summary` (mock data)
-- `GET /api/github/summary` (live, cached 5 minutes; set `GITHUB_REPO=owner/name` to change repository)
+- `GET /api/github/summary` (live GitHub data, cached for 5 minutes)
+
+## Configuration (backend environment variables)
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `PORT` | `8080` | Port to listen on |
+| `GITHUB_REPO` | `Vaishnavi9843/engineering-command-center` | Repository to summarise (`owner/name`) |
+| `GITHUB_TOKEN` | none | Optional; raises GitHub's rate limit |
+
+## Design notes
+
+- One request refreshes the GitHub cache while concurrent requests wait for that result, so GitHub is not called once per visitor.
+- If GitHub fails, the last good data is served and the next attempt is delayed by 30 seconds.
+- The server has request timeouts and shuts down gracefully on Ctrl+C or SIGTERM.
 
 ## Planned
 
-GitHub integration, PostgreSQL, Docker, Kubernetes monitoring, authentication, alerts, real-time updates.
+PostgreSQL, Docker, Kubernetes monitoring, authentication, alerts, real-time updates.
