@@ -1,352 +1,184 @@
-# 🚖 Uber Fare Analytics Platform
+# Engineering Command Center
 
-> End-to-End Machine Learning, Data Analytics & MLOps Project
+A full-stack dashboard that shows an engineering team's software activity in one place. A **Go** REST API serves a **React + TypeScript** frontend, pulls live repository activity from the GitHub API, and ships as a single Docker image.
 
-Predict Uber fares using Machine Learning while exploring historical trip data through an interactive dashboard built with Streamlit, FastAPI, Docker, and GitHub Actions.
+![Dashboard screenshot](docs/images/dashboard.png)
 
-> **Replace the image placeholders with your screenshots stored under `docs/images/`.**
+## What is real and what is sample data
 
----
+| Part | Status |
+|---|---|
+| GitHub panel (open pull requests, recent commits) | **Live** data from the GitHub REST API |
+| Four metric cards (services, deployments, alerts, cloud cost) | **Sample data** from the backend, clearly labelled in the UI |
 
-# Badges
+Persistent storage and real infrastructure metrics are not built yet. See [Limitations](#limitations) and [Roadmap](#roadmap).
 
-![Python](https://img.shields.io/badge/Python-3.12-blue)
-![FastAPI](https://img.shields.io/badge/FastAPI-Backend-green)
-![Streamlit](https://img.shields.io/badge/Streamlit-Dashboard-red)
-![Docker](https://img.shields.io/badge/Docker-Container-blue)
-![GitHub Actions](https://img.shields.io/badge/GitHub%20Actions-CI-success)
-![Pytest](https://img.shields.io/badge/Pytest-Testing-yellow)
-![MIT](https://img.shields.io/badge/License-MIT-purple)
+## Features
 
----
+- Layered Go REST API: router, handlers, services, models, and a separate GitHub client package
+- Live GitHub integration with an in-memory cache (5-minute freshness)
+- Shared refresh: concurrent requests wait on one upstream call instead of each making their own
+- Stale-data fallback: if GitHub fails, the last good result is served and retries pause for 30 seconds
+- Server timeouts and graceful shutdown on Ctrl+C or SIGTERM
+- Configuration through environment variables, structured JSON logging
+- React dashboard with loading, error, retry and refresh states
+- Multi-stage Docker build: one container serves both the API and the built frontend
+- Continuous integration with GitHub Actions: Go vet and race-detector tests, frontend build and lint, Docker image build
+- Reproducible benchmark of the cache against a fake GitHub server
 
-# Table of Contents
+## Architecture
 
-1. Project Overview
-2. Features
-3. Screenshots
-4. Architecture
-5. ML Workflow
-6. Tech Stack
-7. Project Structure
-8. Installation
-9. Running the Project
-10. Docker
-11. API Documentation
-12. Testing
-13. CI/CD
-14. Performance
-15. Dataset
-16. Future Improvements
-17. License
-18. Author
-
----
-
-# Project Overview
-
-This repository demonstrates a production-style end-to-end Machine Learning project for Uber fare prediction.
-
-It includes:
-
-- Data preprocessing
-- Exploratory data analysis
-- Feature engineering
-- Random Forest model training
-- Hyperparameter optimization
-- Model evaluation
-- Interactive Streamlit dashboard
-- FastAPI REST API
-- Docker containerization
-- Automated testing with Pytest
-- Continuous Integration using GitHub Actions
-
----
-
-# Features
-
-- Interactive Analytics Dashboard
-- Real-time Fare Prediction
-- FastAPI Backend
-- Swagger Documentation
-- Docker Compose Deployment
-- Automated CI Pipeline
-- Unit, API and Integration Tests
-- Modular Project Structure
-
----
-
-# Screenshot Placeholders
-
-Create:
-
-docs/images/
-
-and add:
-
-- home.png
-- analytics.png
-- prediction.png
-- performance.png
-- about.png
-- swagger.png
-- docker-build.png
-- github-actions.png
-- architecture.png
-
-Then replace these:
-
-![Home](docs/images/home.png)
-
-![Analytics](docs/images/analytics.png)
-
-![Prediction](docs/images/prediction.png)
-
-![Performance](docs/images/performance.png)
-
-![About](docs/images/about.png)
-
-![Swagger](docs/images/swagger.png)
-
-![Docker](docs/images/docker-build.png)
-
-![GitHub Actions](docs/images/github-actions.png)
-
----
-
-# Architecture
-
-![Architecture](docs/images/architecture.png)
-
-## Layers
-
-Data Layer
-- Raw dataset
-- Cleaning
-- Feature Engineering
-- Processed dataset
-
-Machine Learning Layer
-- Train/Test split
-- Random Forest
-- Hyperparameter tuning
-- Evaluation
-
-Backend
-- FastAPI
-- Validation
-- Prediction
-- JSON response
-
-Frontend
-- Streamlit dashboard
-
-Deployment
-- Docker Compose
-- FastAPI container
-- Streamlit container
-
-CI/CD
-- GitHub Actions
-- Automated testing
-
----
-
-# ML Workflow
-
-Raw Data
-→ Cleaning
-→ EDA
-→ Feature Engineering
-→ Training
-→ Hyperparameter Optimization
-→ Evaluation
-→ Saved Model
-→ FastAPI
-→ Streamlit
-→ Docker
-→ GitHub Actions
-
----
-
-# Tech Stack
-
-- Python
-- Pandas
-- NumPy
-- Scikit-learn
-- Plotly
-- Matplotlib
-- FastAPI
-- Streamlit
-- Docker
-- Docker Compose
-- Pytest
-- GitHub Actions
-
----
-
-# Project Structure
-
-```text
-uber_fare_prediction/
-├── api/
-├── app/
-├── data/
-├── models/
-├── notebooks/
-├── reports/
-├── src/
-├── tests/
-├── Dockerfile.fastapi
-├── Dockerfile.streamlit
-├── docker-compose.yml
-├── requirements.txt
-├── requirements-dev.txt
-└── README.md
+```mermaid
+flowchart LR
+    Browser["Browser: React + TypeScript"] -->|"/api requests"| API["Go server"]
+    API --> Mock["Dashboard service (sample data)"]
+    API --> Client["GitHub client: cache, shared refresh, stale fallback"]
+    Client --> GH["GitHub REST API"]
+    API -->|"serves built frontend in Docker"| Browser
 ```
 
----
+In development, Vite serves the frontend on port 5173 and proxies `/api` to the Go server on port 8080. In Docker, the Go server serves the built frontend itself.
 
-# Installation
+## Tech stack
 
-```bash
-git clone https://github.com/Vaishnavi9843/uber-fare-analytics-platform.git
+| Area | Tools |
+|---|---|
+| Backend | Go (standard library only), `log/slog` |
+| Frontend | React 19, TypeScript, Vite, Tailwind CSS, React Router, Axios |
+| Quality | Go tests with `httptest`, race detector in CI, ESLint |
+| Delivery | Docker (multi-stage), Docker Compose, GitHub Actions |
 
-cd uber-fare-analytics-platform/uber_fare_prediction
+## Quick start
 
-python -m venv venv
+### With Docker
 
-# Windows
-venv\Scripts\activate
+    docker compose up --build
 
-pip install -r requirements.txt
-```
+Open http://localhost:8080. Optionally set `GITHUB_REPO` and `GITHUB_TOKEN` in your shell first.
 
----
+### Without Docker
 
-# Run Locally
+You need Go 1.26 or newer and Node.js 24 (the version CI uses).
 
-FastAPI
+Backend:
 
-```bash
-uvicorn api.main:app --reload
-```
+    cd backend
+    go run ./cmd/server
 
-Streamlit
+Frontend, in a second terminal:
 
-```bash
-streamlit run app/Home.py
-```
+    cd frontend
+    npm ci
+    npm run dev
 
----
+Open http://localhost:5173.
 
-# Docker
+## API
 
-```bash
-docker compose up --build
-```
+| Endpoint | Description |
+|---|---|
+| `GET /api/health` | Health check, returns `{"status":"healthy"}` |
+| `GET /api/dashboard/summary` | Sample metrics: `runningServices`, `deploymentsToday`, `activeAlerts`, `cloudCost`, `healthyServices` |
+| `GET /api/github/summary` | Live data: `repo`, `openPullRequests` (counts up to 100), `recentCommits` (five newest: `sha`, `message`) |
 
-Stop
+If GitHub cannot be reached and nothing is cached yet, `/api/github/summary` returns `502`.
 
-```bash
-docker compose down
-```
+## Configuration
 
----
+| Variable | Default | Purpose |
+|---|---|---|
+| `PORT` | `8080` | Port to listen on |
+| `GITHUB_REPO` | `Vaishnavi9843/engineering-command-center` | Repository to summarise (`owner/name`) |
+| `GITHUB_TOKEN` | none | Optional; raises GitHub's rate limit. Never commit it. |
+| `STATIC_DIR` | none | If set, serves the built frontend from this folder (the Docker image sets it) |
 
-# API
+## Engineering decisions
 
-GET /
-GET /health
-GET /model-info
-POST /predict
+**Shared refresh instead of one call per visitor.** When the cache expires, the first request starts a refresh and every concurrent request waits for that same result. A test sends 20 concurrent requests and confirms they cause only two upstream calls (one for pull requests, one for commits). The shared refresh is detached from the first request's cancellation, so one impatient visitor cannot fail it for the others. It is implemented with a mutex and a small in-flight record rather than an extra dependency.
 
-Swagger:
+**The lock is never held during network calls.** Holding it would let one slow GitHub response block every other request.
 
-http://localhost:8000/docs
+**Stale data beats an error page.** If a refresh fails and an earlier result exists, the server returns that result and waits 30 seconds before trying again, so a failing upstream is not hit on every request.
 
----
+**One image for the whole app.** The Go server serves the built React files, with a fallback to `index.html` for client-side routes and a proper 404 for unknown `/api/` paths. This keeps deployment to a single container.
 
-# Testing
+**Honest interface.** Sample numbers carry a "Sample data" badge, and the GitHub panel says it is cached for up to five minutes and shows when it was loaded.
 
-```bash
-pytest
-```
+## Testing and CI
 
-Coverage
+The backend has 9 tests plus a benchmark: cache behaviour, shared refresh, stale fallback, token header, handlers and static file serving, mostly against fake servers so they run without internet access.
 
-```bash
-pytest --cov
-```
+Run everything locally:
 
-Includes:
-- Unit Tests
-- API Tests
-- Integration Tests
+    cd backend
+    go vet ./...
+    go test ./...
 
----
+    cd ../frontend
+    npm run build
+    npm run lint
 
-# CI/CD
+On every push and pull request, GitHub Actions runs three jobs:
 
-GitHub Actions automatically:
+1. **backend**: `go vet` and `go test -race`
+2. **frontend**: `npm ci`, build and lint
+3. **docker**: builds the Docker image
 
-- Installs dependencies
-- Runs tests
-- Validates every push
+The frontend has no automated tests yet.
 
-Workflow:
+## Benchmarks
 
-.github/workflows/ci.yml
+The cache is measured against a fake GitHub server that takes 50 ms to answer, so results do not depend on GitHub's rate limits:
 
----
+    cd backend
+    go test ./internal/github -bench Summary -benchtime 3s -run '^$'
 
-# Model Performance
+The `github-calls/request` figure shows how many upstream calls each request caused, with the cache on and off. Results depend on your machine, so run it yourself.
 
-| Metric | Value |
-|---|---:|
-| MAE | 1.778 |
-| RMSE | 3.708 |
-| R² | 0.852 |
+## Project structure
 
----
+    backend/
+      cmd/server/           entry point: config, logging, graceful shutdown
+      internal/
+        github/             GitHub client: cache, shared refresh, stale fallback, tests, benchmark
+        handlers/           HTTP handlers and tests
+        models/, services/  dashboard data (sample)
+        router/             route registration
+        server/             HTTP server, timeouts, static file serving
+    frontend/
+      src/
+        app/                router and layout
+        components/         layout and UI building blocks
+        features/           dashboard, GitHub panel, 404 page
+        services/, lib/     API client
+    docs/images/            README screenshot
+    Dockerfile              multi-stage build
+    docker-compose.yml
+    .github/workflows/      CI
 
-# Dataset
+## Development history
 
-Historical Uber trips including:
+The project was built step by step through pull requests:
 
-- Passenger Count
-- Pickup Location
-- Dropoff Location
-- Date
-- Time
-- Distance
-- Fare Amount
+1. Initial scaffold: layered Go backend and React dashboard layout
+2. Connected the dashboard to the API and fixed the build
+3. Added continuous integration
+4. Added the architecture diagram and screenshot
+5. Backend hardening: shared refresh, stale fallback, timeouts, graceful shutdown, configuration, logging, handler tests
+6. Dashboard cleanup: removed non-working controls, labelled sample data, added refresh and retry
+7. Docker setup, single-container serving and cache benchmarks
 
----
+## Limitations
 
-# Future Improvements
+- The four metric cards show fixed sample values
+- No database: nothing is stored, so there is no history or trend view
+- Open pull requests are counted up to 100 only
+- The cache is in memory and per server instance
+- No frontend tests, no authentication, one repository at a time
 
-- Cloud Deployment
-- Kubernetes
-- MLflow
-- Drift Detection
-- Authentication
-- Real-time Predictions
+## Roadmap
 
----
-
-# License
-
-MIT License
-
----
-
-# Author
-
-**Vaishnavi Gaikwad**
-
-GitHub:
-https://github.com/Vaishnavi9843
-
-If you like this project, consider giving it a ⭐.
+- Store GitHub snapshots in PostgreSQL and chart trends over time
+- Replace the sample cards with real metrics
+- Deploy a live demo
+- Add frontend tests
