@@ -4,7 +4,7 @@ A full-stack dashboard that shows an engineering team's software activity in one
 
 **Live demo:** https://engineering-command-center.onrender.com (free hosting, so the first load after idle time can take about a minute)
 
-![Dashboard screenshot](docs/images/dashboard.png)
+![Dashboard screenshot](docs/images/dashboard-new.png)
 
 ## What is real and what is sample data
 
