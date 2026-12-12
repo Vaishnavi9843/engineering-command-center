@@ -130,12 +130,22 @@ The frontend has no automated tests yet.
 
 ## Benchmarks
 
-The cache is measured against a fake GitHub server that takes 50 ms to answer, so results do not depend on GitHub's rate limits:
+The GitHub client is benchmarked against a fake GitHub server that takes 50 ms to answer, so results do not depend on GitHub's rate limits. The benchmark runs about 64 concurrent callers and measures the Go code path only (no HTTP or network).
 
     cd backend
     go test ./internal/github -bench Summary -benchtime 3s -run '^$'
 
-The `github-calls/request` figure shows how many upstream calls each request caused, with the cache on and off. Results depend on your machine, so run it yourself.
+Results on Windows 11, amd64, Intel Core i5-11300H (8 threads):
+
+| Mode | Time per request | GitHub calls per request |
+|---|---|---|
+| 5-minute cache | 62.9 ns | about 0 |
+| No cache | 1.61 ms | 0.032 |
+
+- With the cache, requests are served from memory with almost no upstream calls.
+- With the cache off, concurrent requests share one refresh: each refresh (two upstream calls) served about 63 requests.
+- Time per request is an average across concurrent callers, not the latency one visitor sees. A single visitor still waits for a full refresh (about 100 ms with this fake server).
+- Numbers depend on the machine and the number of concurrent callers.
 
 ## Project structure
 
