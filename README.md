@@ -2,6 +2,8 @@
 
 A full-stack dashboard that shows an engineering team's software activity in one place. A **Go** REST API serves a **React + TypeScript** frontend, pulls live repository activity from the GitHub API, and ships as a single Docker image.
 
+**Live demo:** https://engineering-command-center.onrender.com (free hosting, so the first load after idle time can take about a minute)
+
 ![Dashboard screenshot](docs/images/dashboard.png)
 
 ## What is real and what is sample data
