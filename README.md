@@ -35,6 +35,12 @@ Frontend, in a second terminal:
     npm ci
     npm run dev
 
+## Run with Docker
+
+    docker compose up --build
+
+Then open http://localhost:8080. The single container serves the API and the built frontend. Optionally set `GITHUB_REPO` and `GITHUB_TOKEN` in your shell first.
+
 ## API
 
 - `GET /api/health`
@@ -48,12 +54,22 @@ Frontend, in a second terminal:
 | `PORT` | `8080` | Port to listen on |
 | `GITHUB_REPO` | `Vaishnavi9843/engineering-command-center` | Repository to summarise (`owner/name`) |
 | `GITHUB_TOKEN` | none | Optional; raises GitHub's rate limit |
+| `STATIC_DIR` | none | If set, serves the built frontend from this folder (the Docker image sets it) |
 
 ## Design notes
 
 - One request refreshes the GitHub cache while concurrent requests wait for that result, so GitHub is not called once per visitor.
 - If GitHub fails, the last good data is served and the next attempt is delayed by 30 seconds.
 - The server has request timeouts and shuts down gracefully on Ctrl+C or SIGTERM.
+
+## Benchmarks
+
+The cache is measured against a fake GitHub server that takes 50 ms to answer, so results do not depend on GitHub's rate limits:
+
+    cd backend
+    go test ./internal/github -bench Summary -benchtime 3s -run '^$'
+
+`github-calls/request` shows how many upstream calls each request caused.
 
 ## Planned
 

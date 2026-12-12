@@ -8,9 +8,14 @@ import (
 	"github.com/Vaishnavi9843/engineering-command-center/internal/router"
 )
 
-func New(address string, gh *github.Client) *http.Server {
+// New builds the HTTP server. If staticDir is not empty, the built frontend
+// in that directory is served alongside the API.
+func New(address string, gh *github.Client, staticDir string) *http.Server {
 	mux := http.NewServeMux()
 	router.RegisterRoutes(mux, gh)
+	if staticDir != "" {
+		mux.Handle("/", staticHandler(staticDir))
+	}
 
 	return &http.Server{
 		Addr:              address,
