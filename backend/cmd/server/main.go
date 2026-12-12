@@ -28,7 +28,7 @@ func main() {
 	gh := github.New("https://api.github.com",
 		env("GITHUB_REPO", "Vaishnavi9843/engineering-command-center"),
 		os.Getenv("GITHUB_TOKEN"))
-	srv := server.New(addr, gh)
+	srv := server.New(addr, gh, os.Getenv("STATIC_DIR"))
 
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
